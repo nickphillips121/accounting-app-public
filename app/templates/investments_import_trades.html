@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Import Investment Trades (CSV){% endblock %}
+{% block content %}
+<h1>Import Investment Trades (CSV)</h1>
+<p>CSV header (order flexible):</p>
+<pre>investment_id,investment_name,trade_date,type,units,price_per_unit_base,fees_base,symbol,account_code,notes</pre>
+<ul>
+  <li>Identify the investment via <strong>investment_id</strong> (preferred) or <strong>investment_name</strong> (auto-creates if missing).</li>
+  <li><strong>trade_date</strong> = YYYY-MM-DD; <strong>type</strong> = BUY or SELL.</li>
+  <li><strong>units</strong> &gt; 0; <strong>price_per_unit_base</strong> in GBP; optional <strong>fees_base</strong> in GBP.</li>
+  <li>If creating by name, you can optionally supply <strong>symbol</strong> and <strong>account_code</strong> for the linked asset account.</li>
+  <li>SELL rows are validated against units on hand as of the trade date.</li>
+  <li>Each trade auto-posts a GL journal (Bank 1100, Investments 1200, Gains 4100 by default).</li>
+</ul>
+<p>Template: <a href="{{ url_for('static', filename='investment_trades_import_template.csv') }}">investment_trades_import_template.csv</a></p>
+
+<form method="post" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".csv" required>
+  <button type="submit">Import Trades</button>
+</form>
+{% endblock %}

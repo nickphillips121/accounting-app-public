@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Assign Report Categories{% endblock %}
+{% block content %}
+<h1>Assign Report Categories to Accounts</h1>
+<form method="post">
+  <table border="1" cellpadding="4" cellspacing="0">
+    <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Current Category</th></tr></thead>
+    <tbody>
+      {% for a in accounts %}
+        <tr>
+          <td>{{ a.code }}</td>
+          <td>{{ a.name }}</td>
+          <td>{{ a.type }}</td>
+          <td>
+            <select name="acc_{{ a.id }}_cat">
+              <option value="">(None)</option>
+              {% for cid, label in cat_choices.items() %}
+                <option value="{{ cid }}" {% if a.report_category_id == cid %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div style="margin-top:10px;">
+    <button type="submit">Save changes</button>
+    <a href="{{ url_for('report_categories.list_categories') }}">Back</a>
+  </div>
+</form>
+{% endblock %}

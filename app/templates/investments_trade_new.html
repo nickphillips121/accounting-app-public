@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}New Trade{% endblock %}
+{% block content %}
+<h1>New Trade</h1>
+
+<form method="post">
+  <fieldset>
+    <legend>Instrument</legend>
+    <label>Instrument Code (ID) <input name="instrument_code" required></label>
+    <label>Name <input name="name" placeholder="Will update/create instrument"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Trade</legend>
+    <label>Date <input type="date" name="date" required></label>
+    <label>Action
+      <select name="action" required>
+        <option value="BUY">BUY</option>
+        <option value="SELL">SELL</option>
+      </select>
+    </label>
+    <label>Units <input type="number" step="0.000001" name="units" required></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Amounts</legend>
+    <label>Price (foreign) <input type="number" step="0.000001" name="price_foreign"></label>
+    <label>Fees (foreign) <input type="number" step="0.01" name="fees_foreign"></label>
+    <label>Currency <input name="currency_code" value="GBP" maxlength="3"></label>
+    <label>FX rate → GBP <input type="number" step="0.000001" name="fx_rate_to_base" placeholder="1.0 for GBP"></label>
+    <label>Total (foreign) <input type="number" step="0.01" name="total_foreign" placeholder="auto if price & fees"></label>
+    <label>Total (GBP) <input type="number" step="0.01" name="total_base" placeholder="auto if total_foreign & fx"></label>
+  </fieldset>
+
+  <label>Memo <input name="memo" style="width: 420px;"></label>
+
+  <div style="margin-top:10px;">
+    <button type="submit" name="action_btn" value="save">Save</button>
+    <button type="submit" name="action_btn" value="save_add">Save & Add Another</button>
+    <a href="{{ url_for('investments.index') }}">Back to Investments</a>
+  </div>
+</form>
+
+{% if errors %}
+  <div style="color:#b00; margin-top:12px;">
+    <strong>Errors</strong>
+    <ul>
+      {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+{% endblock %}

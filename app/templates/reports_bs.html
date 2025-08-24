@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Balance Sheet (by Category){% endblock %}
+{% block content %}
+<h1>Balance Sheet — by Category</h1>
+<form method="get" style="margin-bottom:10px;">
+  <fieldset style="display:inline-block; margin-right:16px;">
+    <legend>As-of dates</legend>
+    <label>Current <input type="date" name="as_of" value="{{ as_of or '' }}"></label>
+    <label>Comparative <input type="date" name="as_of_cmp" value="{{ as_of_cmp or '' }}"></label>
+  </fieldset>
+  <div style="display:inline-block; vertical-align:bottom; margin-left:12px;">
+    <button type="submit">Run</button>
+    <a href="{{ url_for('financials.bs') }}">Reset</a>
+  </div>
+</form>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>Category</th><th>Current</th><th>Comparative</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.code }} — {{ r.name }}</td>
+        <td>£{{ '%.2f'|format(r.cur) }}</td>
+        <td>£{{ '%.2f'|format(r.cmp) }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><th>Total</th><th>£{{ '%.2f'|format(total_cur) }}</th><th>£{{ '%.2f'|format(total_cmp) }}</th></tr>
+  </tfoot>
+</table>
+<p style="margin-top:8px;"><em>Defaults: current = latest year-end on/before today; comparative = prior year-end. Configure with app.config:</em></p>
+<pre style="background:#f6f6f6; padding:6px;">
+REPORTING_YEAR_END_MONTH=8
+REPORTING_YEAR_END_DAY=31
+COMPARATIVE_OFFSET_YEARS=1
+</pre>
+{% endblock %}

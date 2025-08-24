@@ -1,0 +1,4 @@
+instrument_code,name,date,action,units,price_foreign,fees_foreign,currency_code,fx_rate_to_base,total_foreign,total_base,holding_account_code,memo
+VOD.L,Vodafone,2025-07-10,BUY,100,0.90,5.00,GBP,1.0,95.00,95.00,1200,Initial buy
+VOD.L,Vodafone,2025-07-20,BUY,50,0.88,0.00,GBP,1.0,44.00,44.00,1200,Top up
+VOD.L,Vodafone,2025-07-31,SELL,80,0.95,3.00,GBP,1.0,73.00,73.00,1200,Partial sale

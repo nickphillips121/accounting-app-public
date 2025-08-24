@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Fixed Assets{% endblock %}
+{% block content %}
+<h1>Fixed Assets</h1>
+
+<h2>New Asset</h2>
+<form method="post">
+  <label>Asset Code <input name="asset_code" required></label>
+  <label>Name <input name="name" required></label><br>
+  <label>Purchase Date <input type="date" name="purchase_date" required></label>
+  <label>Cost (GBP) <input type="number" name="cost_base" step="0.01" required></label>
+  <label>Useful life (months) <input type="number" name="useful_life_months" min="1" required></label>
+  <label>Residual value (GBP) <input type="number" name="salvage_value_base" step="0.01" value="0.00"></label><br>
+  <label>Asset account
+    <select name="asset_account_id" required>
+      {% for a in accounts if a.type=='ASSET' %}<option value="{{ a.id }}">{{ a.code }} — {{ a.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Accumulated Depreciation account
+    <select name="accum_dep_account_id" required>
+      {% for a in accounts if a.type in ['ASSET','LIABILITY'] %}<option value="{{ a.id }}">{{ a.code }} — {{ a.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Depreciation Expense account
+    <select name="dep_expense_account_id" required>
+      {% for a in accounts if a.type=='EXPENSE' %}<option value="{{ a.id }}">{{ a.code }} — {{ a.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="ACTIVE" selected>ACTIVE</option>
+      <option value="DISPOSED">DISPOSED</option>
+    </select>
+  </label>
+  <button type="submit">Create</button>
+</form>
+
+<h2>Asset Register</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>Code</th><th>Name</th><th>Purchase</th><th>Cost</th><th>Depn posted</th><th>NBV</th><th></th></tr></thead>
+  <tbody>
+    {% for a, dep_posted, nbv in rows %}
+    <tr>
+      <td>{{ a.asset_code }}</td>
+      <td>{{ a.name }}</td>
+      <td>{{ a.purchase_date }}</td>
+      <td>£{{ '%.2f'|format(a.cost_base) }}</td>
+      <td>£{{ '%.2f'|format(dep_posted or 0) }}</td>
+      <td>£{{ '%.2f'|format(nbv or 0) }}</td>
+      <td><a href="{{ url_for('fixed_assets.asset_detail', asset_id=a.id) }}">Open</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

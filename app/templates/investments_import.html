@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Import Investment Trades{% endblock %}
+{% block content %}
+<h1>Import Investment Trades (CSV)</h1>
+
+<p>Upload CSV with headers (order flexible):</p>
+<pre>instrument_code,name,date,action,units,price_foreign,fees_foreign,currency_code,fx_rate_to_base,total_foreign,total_base,memo</pre>
+
+<p>
+  <a href="{{ url_for('static', filename='investments_trades_template.csv') }}">Download template</a>
+</p>
+
+<form method="post" enctype="multipart/form-data">
+  <label>CSV file: <input type="file" name="file" accept=".csv" required></label>
+  <label style="margin-left:16px;"><input type="checkbox" name="update_names" checked> Update instrument names</label>
+  <button type="submit">Import</button>
+</form>
+
+{% if result %}
+  <h2>Result</h2>
+  <ul>
+    <li>Trades imported: {{ result.imported }}</li>
+    <li>Instruments created: {{ result.instruments_created }}</li>
+    <li>Instruments updated: {{ result.instruments_updated }}</li>
+    <li>Skipped (errors): {{ result.skipped }}</li>
+  </ul>
+  {% if result.errors %}
+    <h3>Errors</h3>
+    <ol>
+      {% for e in result.errors %}
+        <li>{{ e }}</li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+{% endif %}
+{% endblock %}

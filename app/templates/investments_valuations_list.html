@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Valuations{% endblock %}
+{% block content %}
+<h1>Valuations</h1>
+
+<form method="get" style="margin-bottom:10px;">
+  <label>Instrument
+    <select name="instrument_id">
+      <option value="">(All)</option>
+      {% for i in instruments %}
+        <option value="{{ i.id }}" {% if request.args.get('instrument_id')|int == i.id %}selected{% endif %}>
+          {{ i.instrument_code }} — {{ i.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label style="margin-left:12px;">From <input type="date" name="from" value="{{ request.args.get('from','') }}"></label>
+  <label>To <input type="date" name="to" value="{{ request.args.get('to','') }}"></label>
+  <button type="submit">Filter</button>
+  <a href="{{ url_for('investments.valuations') }}">Reset</a>
+  <a style="margin-left:12px;" href="{{ url_for('investments.new_valuation') }}">Add valuation</a>
+</form>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>Instrument</th><th>Name</th><th>Date</th><th>MV / unit (GBP)</th></tr></thead>
+  <tbody>
+    {% for v in rows %}
+      <tr>
+        <td>{{ v.code }}</td>
+        <td>{{ v.name }}</td>
+        <td>{{ v.date }}</td>
+        <td>£{{ '%.6f'|format(v.mv) }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

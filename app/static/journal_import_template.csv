@@ -1,0 +1,5 @@
+batch,date,reference,description,account_code,currency_code,amount_foreign,fx_rate,amount_base,memo
+BATCH001,2025-08-15,INV-1001,Salary for Aug,1100,GBP,,,"3500.00","Bank receipt"
+BATCH001,2025-08-15,INV-1001,Salary for Aug,4000,GBP,,,"-3500.00","Income"
+BATCH002,2025-08-16,CARD-001,USD purchase,2000,USD,100.00,0.78,,"FX card spend"
+BATCH002,2025-08-16,CARD-001,USD purchase,5000,GBP,,,"78.00","Expense"

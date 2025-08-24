@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Investment Trades{% endblock %}
+{% block content %}
+<h1>Investment Trades</h1>
+
+<form method="get" style="margin-bottom: 12px;">
+  <label>Instrument code <input name="instrument_code" value="{{ instr_code_filter or '' }}"></label>
+  <label style="margin-left:8px;">Account
+    <select name="account_id">
+      <option value="">(All)</option>
+      {% for a in accounts %}
+        <option value="{{ a.id }}" {% if selected_account_id and selected_account_id == a.id %}selected{% endif %}>
+          {{ a.code }} — {{ a.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label style="margin-left:8px;">From <input type="date" name="from" value="{{ dfrom or '' }}"></label>
+  <label>To <input type="date" name="to" value="{{ dto or '' }}"></label>
+  <button type="submit">Filter</button>
+  <a href="{{ url_for('investments.trades') }}">Reset</a>
+  <a style="margin-left:12px;" href="{{ url_for('investments.new_trade') }}">Add trade</a>
+</form>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Instr. Code</th>
+      <th>Name</th>
+      <th>Action</th>
+      <th>Units</th>
+      <th>Total (GBP)</th>
+      <th>Holding Account</th>
+      <th>Memo</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.date }}</td>
+      <td>{{ r.code }}</td>
+      <td>{{ r.name }}</td>
+      <td>{{ r.action }}</td>
+      <td>{{ '%.6f'|format(r.units) }}</td>
+      <td>£{{ '%.2f'|format(r.total_base or 0) }}</td>
+      <td>{% if r.acct_code %}{{ r.acct_code }} — {{ r.acct_name }}{% else %}<em>(Unassigned)</em>{% endif %}</td>
+      <td>{{ r.memo or '' }}</td>
+      <td><a href="{{ url_for('investments.edit_trade', trade_id=r.id) }}">Edit</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.dist/
+.venv/
+env/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+.env
+
+# Flask instance & secrets (keep the folder but not its contents)
+instance/*
+!instance/.keep
+
+# SQLite & backups (if ever outside instance/)
+*.sqlite
+*.sqlite3
+backups/
+*.sqlite.gz
+*.sha256
+*.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Ignore backups folder at repo root
+/backups/
+
+# Ignore backups folder at repo root
+/backups/
+
+# Ignore backups folder at repo root
+/backups/
+
+# Ignore backups folder at repo root
+/backup/

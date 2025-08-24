@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Investments{% endblock %}
+{% block content %}
+<h1>Investments — Positions</h1>
+
+<p><a href="{{ url_for('investments.import_trades') }}">Import trades</a></p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead>
+    <tr><th>ID</th><th>Name</th><th>Units held</th><th>Total cost (GBP)</th><th>Avg cost / unit</th><th>Realised P&L (GBP)</th></tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.instrument_code }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ '%.4f'|format(r.units) }}</td>
+        <td>£{{ '%.2f'|format(r.cost_base) }}</td>
+        <td>£{{ '%.6f'|format(r.avg_cost_per_unit) }}</td>
+        <td>£{{ '%.2f'|format(r.realised_pnl) }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

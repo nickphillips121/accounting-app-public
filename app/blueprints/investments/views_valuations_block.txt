@@ -1,0 +1,79 @@
+# --- Manual Valuation Entry & List ---
+@bp.route('/valuations/new', methods=['GET','POST'])
+def new_valuation():
+    from datetime import date as _date
+    from decimal import Decimal
+    from ...extensions import db
+    from ...models.investments import InvestmentInstrument, InvestmentValuation
+    errors = []
+
+    instruments = InvestmentInstrument.query.order_by(InvestmentInstrument.instrument_code).all()
+
+    if request.method == 'GET':
+        return render_template('investments_valuation_new.html', instruments=instruments, today=_date.today().isoformat(), errors=None)
+
+    form = request.form
+    inst_id = form.get('instrument_id')
+    vdate_s = form.get('valuation_date')
+    mv_s = form.get('mv_per_unit_base')
+
+    if not inst_id:
+        errors.append('Instrument is required.')
+    if not vdate_s:
+        errors.append('Valuation date is required.')
+    if not mv_s:
+        errors.append('MV per unit is required.')
+
+    if errors:
+        return render_template('investments_valuation_new.html', instruments=instruments, today=_date.today().isoformat(), errors=errors)
+
+    try:
+        inst_id = int(inst_id)
+        vdate = _date.fromisoformat(vdate_s)
+        mv = Decimal(mv_s)
+    except Exception:
+        errors.append('Invalid date or number.')
+        return render_template('investments_valuation_new.html', instruments=instruments, today=_date.today().isoformat(), errors=errors)
+
+    # Upsert by (instrument_id, valuation_date)
+    existing = (InvestmentValuation.query
+                .filter_by(instrument_id=inst_id, valuation_date=vdate)
+                .first())
+    if existing:
+        existing.mv_per_unit_base = float(mv)
+    else:
+        db.session.add(InvestmentValuation(
+            instrument_id=inst_id,
+            valuation_date=vdate,
+            mv_per_unit_base=float(mv)
+        ))
+    db.session.commit()
+
+    if form.get('action_btn') == 'save_add':
+        return redirect(url_for('investments.new_valuation'))
+    return redirect(url_for('investments.valuations'))
+
+@bp.route('/valuations')
+def valuations():
+    from sqlalchemy import and_
+    from ...models.investments import InvestmentInstrument, InvestmentValuation
+    q = (db.session.query(InvestmentValuation, InvestmentInstrument)
+         .join(InvestmentInstrument, InvestmentInstrument.id == InvestmentValuation.instrument_id))
+
+    inst_id = request.args.get('instrument_id', type=int)
+    dfrom = request.args.get('from')
+    dto = request.args.get('to')
+
+    if inst_id:
+        q = q.filter(InvestmentValuation.instrument_id == inst_id)
+    if dfrom:
+        q = q.filter(InvestmentValuation.valuation_date >= dfrom)
+    if dto:
+        q = q.filter(InvestmentValuation.valuation_date <= dto)
+
+    q = q.order_by(InvestmentInstrument.instrument_code, InvestmentValuation.valuation_date.desc())
+    rows = [type('R', (), dict(code=i.instrument_code, name=i.name, date=v.valuation_date, mv=v.mv_per_unit_base))
+            for v, i in q.all()]
+
+    instruments = InvestmentInstrument.query.order_by(InvestmentInstrument.instrument_code).all()
+    return render_template('investments_valuations_list.html', rows=rows, instruments=instruments)

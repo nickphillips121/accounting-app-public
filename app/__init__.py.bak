@@ -1,0 +1,69 @@
+from flask import Flask, redirect, url_for
+from .config import Config
+from werkzeug.security import generate_password_hash
+from dotenv import load_dotenv
+import os
+from .extensions import db, login_manager
+from .models.base import register_models
+
+def create_app():
+    app = Flask(__name__)
+
+    load_dotenv()  # load .env if present
+
+    app.config.from_object(Config)
+
+    db.init_app(app)
+    login_manager.init_app(app)
+
+    with app.app_context():
+        register_models()
+        db.create_all()
+
+        # Seed a minimal chart of accounts if empty
+        from .models.accounting import Account
+        if not Account.query.first():
+            seed_accounts = [
+                ("1000","Cash","ASSET"),
+                ("1100","Bank","ASSET"),
+                ("1200","Investments","ASSET"),
+                ("2000","Credit Card","LIABILITY"),
+                ("3000","Owner's Equity","EQUITY"),
+                ("4000","Income","INCOME"),
+                ("5000","Expenses","EXPENSE"),
+            ]
+            for code,name,typ in seed_accounts:
+                db.session.add(Account(code=code,name=name,type=typ,default_currency="GBP"))
+            db.session.commit()
+            print("[init] Seeded minimal chart of accounts.")
+
+
+        # Seed a default single user if none exists
+    from .models.user import User
+    if not User.query.first():
+        u = User(username="admin", password_hash=generate_password_hash("admin"))
+        db.session.add(u)
+        db.session.commit()
+
+
+        # register blueprints
+        from .blueprints.auth.views import bp as auth_bp
+        from .blueprints.core.views import bp as core_bp
+        from .blueprints.reports.views import bp as reports_bp
+        from .blueprints.registers.views import bp as registers_bp
+        from .blueprints.investments.views import bp as inv_bp
+        from .blueprints.admin.views import bp as admin_bp
+
+        app.register_blueprint(auth_bp)
+        app.register_blueprint(core_bp, url_prefix="/core")
+        app.register_blueprint(reports_bp, url_prefix="/reports")
+        app.register_blueprint(registers_bp, url_prefix="/registers")
+        app.register_blueprint(inv_bp, url_prefix="/investments")
+        app.register_blueprint(admin_bp, url_prefix="/admin")
+
+
+        @app.route("/")
+        def index():
+            return redirect(url_for("auth.login"))
+
+    return app

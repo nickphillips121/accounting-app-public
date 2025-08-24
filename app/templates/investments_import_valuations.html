@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Import Investment Valuations (CSV){% endblock %}
+{% block content %}
+<h1>Import Investment Valuations (CSV)</h1>
+<p>CSV header (order flexible):</p>
+<pre>investment_id,investment_name,valuation_date,market_value_per_unit_base</pre>
+<ul>
+  <li>Identify the investment via <strong>investment_id</strong> or existing <strong>investment_name</strong>.</li>
+  <li><strong>valuation_date</strong> = YYYY-MM-DD; <strong>market_value_per_unit_base</strong> in GBP.</li>
+  <li>Upsert behaviour: if a valuation exists for the date, it is updated; otherwise added.</li>
+</ul>
+<p>Template: <a href="{{ url_for('static', filename='investment_valuations_import_template.csv') }}">investment_valuations_import_template.csv</a></p>
+
+<form method="post" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".csv" required>
+  <button type="submit">Import Valuations</button>
+</form>
+{% endblock %}

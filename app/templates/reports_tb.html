@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Trial Balance{% endblock %}
+{% block content %}
+<h1>Trial Balance</h1>
+
+<form method="get" style="margin-bottom:10px;">
+  <fieldset style="display:inline-block; margin-right:16px;">
+    <legend>Date</legend>
+    <label>As of <input type="date" name="as_of" value="{{ as_of or '' }}"></label>
+    <span style="margin:0 6px;">or</span>
+    <label>From <input type="date" name="from" value="{{ dfrom or '' }}"></label>
+    <label>To <input type="date" name="to" value="{{ dto or '' }}"></label>
+  </fieldset>
+  <label style="margin-left:12px;">
+    <input type="checkbox" name="nonzero" value="1" {% if nonzero %}checked{% endif %}> Hide zero rows
+  </label>
+  <button type="submit" style="margin-left:12px;">Run</button>
+  <a href="{{ url_for('reports.tb_page') }}" style="margin-left:6px;">Reset</a>
+</form>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Code</th><th>Name</th><th>Debit</th><th>Credit</th><th>Balance</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.code }}</td>
+        <td>{{ r.name }}</td>
+        <td>£{{ '%.2f'|format(r.debit) }}</td>
+        <td>£{{ '%.2f'|format(r.credit) }}</td>
+        <td>£{{ '%.2f'|format(r.balance) }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th colspan="2" style="text-align:right;">Totals</th>
+      <th>£{{ '%.2f'|format(tot_debit) }}</th>
+      <th>£{{ '%.2f'|format(tot_credit) }}</th>
+      <th>£{{ '%.2f'|format(tot_debit - tot_credit) }}</th>
+    </tr>
+  </tfoot>
+</table>
+
+{% if (tot_debit - tot_credit)|abs > 0.005 %}
+  <p style="color:#b00; margin-top:8px;"><strong>Out of balance by £{{ '%.2f'|format(diff) }}</strong></p>
+{% endif %}
+{% endblock %}

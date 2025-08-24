@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Import Journals (CSV){% endblock %}
+{% block content %}
+<h1>Import Journals (CSV)</h1>
+<p>Upload a CSV with the following columns (header required):</p>
+<pre>batch,date,reference,description,account_code,currency_code,amount_foreign,fx_rate,amount_base,memo</pre>
+<ul>
+  <li><strong>batch</strong>: Groups lines into a single journal.</li>
+  <li><strong>date</strong>: YYYY-MM-DD for the journal.</li>
+  <li><strong>reference</strong> &amp; <strong>description</strong>: optional, taken from the first row of each batch.</li>
+  <li><strong>account_code</strong>: must exist in your Chart of Accounts.</li>
+  <li><strong>currency_code</strong>: default GBP if blank.</li>
+  <li>Provide <strong>amount_base</strong> (GBP), or <strong>amount_foreign</strong> + <strong>fx_rate</strong> (we'll compute base).</li>
+</ul>
+<p>Download a template: <a href="{{ url_for('static', filename='journal_import_template.csv') }}">journal_import_template.csv</a></p>
+
+<form method="post" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".csv" required>
+  <button type="submit">Import</button>
+</form>
+
+<p>Tip: Post a small test file first. Errors show above; successful batches are committed and listed.</p>
+{% endblock %}

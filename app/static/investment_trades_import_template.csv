@@ -1,0 +1,4 @@
+investment_id,investment_name,trade_date,type,units,price_per_unit_base,fees_base,symbol,account_code,notes
+,Fund A,2025-01-05,BUY,100,10.00,0.00,,1200,Initial buy
+,Fund A,2025-03-15,BUY,50,11.20,0.00,,1200,Top-up
+,Fund A,2025-06-10,SELL,30,12.50,5.00,,1200,Partial sell

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Prepayments & Accruals{% endblock %}
+{% block content %}
+<h1>Prepayments &amp; Accruals</h1>
+
+<h2>New Schedule</h2>
+<form method="post">
+  <label>Name <input name="name" required></label>
+  <label>Type
+    <select name="type" required>
+      <option value="PREPAYMENT">PREPAYMENT</option>
+      <option value="ACCRUAL">ACCRUAL</option>
+    </select>
+  </label>
+  <label>Start <input type="date" name="start_date" required></label>
+  <label>End <input type="date" name="end_date" required></label>
+  <label>Total (GBP) <input type="number" name="total_amount_base" step="0.01" required></label><br>
+  <label>Debit account
+    <select name="debit_account_id" required>
+      {% for a in accounts %}<option value="{{ a.id }}">{{ a.code }} — {{ a.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Credit account
+    <select name="credit_account_id" required>
+      {% for a in accounts %}<option value="{{ a.id }}">{{ a.code }} — {{ a.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label><input type="checkbox" name="auto_post"> Auto-post (future use)</label>
+  <button type="submit">Create</button>
+</form>
+
+<h2>Schedules</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>Name</th><th>Type</th><th>Start</th><th>End</th><th>Total</th><th>Progress</th><th></th></tr></thead>
+  <tbody>
+    {% for s, total_lines, posted in rows %}
+    <tr>
+      <td>{{ s.name }}</td>
+      <td>{{ s.type }}</td>
+      <td>{{ s.start_date }}</td>
+      <td>{{ s.end_date }}</td>
+      <td>£{{ '%.2f'|format(s.total_amount_base) }}</td>
+      <td>{{ posted }}/{{ total_lines }}</td>
+      <td><a href="{{ url_for('registers.schedule_detail', schedule_id=s.id) }}">Open</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

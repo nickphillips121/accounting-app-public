@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Edit Account{% endblock %}
+{% block content %}
+<h1>Edit Account</h1>
+<form method="post">
+  <label>Code <input name="code" value="{{ a.code }}" required></label>
+  <label>Name <input name="name" value="{{ a.name }}" required></label>
+  <label>Type
+    <select name="type" required>
+      {% for t in ['ASSET','LIABILITY','EQUITY','INCOME','EXPENSE'] %}
+        <option value="{{ t }}" {% if a.type==t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <p>Status: <strong>{{ 'Active' if a.is_active else 'Inactive' }}</strong></p>
+  <button type="submit">Save</button>
+  <a href="{{ url_for('core.accounts') }}">Cancel</a>
+</form>
+{% endblock %}

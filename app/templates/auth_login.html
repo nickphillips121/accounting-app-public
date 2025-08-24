@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Login - Personal Accounting{% endblock %}
+{% block content %}
+<h1>Login</h1>
+{% for m in get_flashed_messages(category_filter=['error']) %}<p style='color:#c00;'>{{ m }}</p>{% endfor %}
+<form method="post">
+  <label>Username <input name="username"></label><br>
+  <label>Password <input type="password" name="password"></label><br>
+  <button type="submit">Login</button>
+<p><em>Dev tip: username <code>admin</code>, password <code>admin</code> (local only)</em></p>
+</form>
+{% endblock %}

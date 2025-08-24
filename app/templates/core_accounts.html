@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<h1>Accounts</h1>
+<form method="post">
+  <label>Code <input name="code" required></label>
+  <label>Name <input name="name" required></label>
+  <label>Type
+    <select name="type" required>
+      <option>ASSET</option>
+      <option>LIABILITY</option>
+      <option>EQUITY</option>
+      <option>INCOME</option>
+      <option>EXPENSE</option>
+    </select>
+  </label>
+  <button type="submit">Add Account</button>
+</form>
+
+<h2>Existing Accounts</h2>
+<form method="get" style="margin:8px 0;">
+  <label><input type="checkbox" name="show_all" value="1" {% if request.args.get('show_all') %}checked{% endif %} onchange="this.form.submit()"> Show inactive</label>
+</form>
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead>
+    <tr><th>Code</th><th>Name</th><th>Type</th><th>Status</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for a in accounts %}
+      {% if a.is_active or request.args.get('show_all') %}
+      <tr>
+        <td>{{ a.code }}</td>
+        <td>{{ a.name }}</td>
+        <td>{{ a.type }}</td>
+        <td>{{ 'Active' if a.is_active else 'Inactive' }}</td>
+        <td>
+          <a href="{{ url_for('core.account_edit', account_id=a.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('core.account_toggle', account_id=a.id) }}" style="display:inline;">
+            <button type="submit">{{ 'Set Inactive' if a.is_active else 'Activate' }}</button>
+          </form>
+          <form method="post" action="{{ url_for('core.account_delete', account_id=a.id) }}" style="display:inline;" onsubmit="return confirm('Delete this account? Only allowed if unused.');">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endif %}
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

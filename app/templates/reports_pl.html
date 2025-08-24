@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Profit &amp; Loss (by Category){% endblock %}
+{% block content %}
+<h1>Profit &amp; Loss — by Category</h1>
+<form method="get" style="margin-bottom:10px;">
+  <fieldset style="display:inline-block; margin-right:16px;">
+    <legend>Current period</legend>
+    <label>From <input type="date" name="from" value="{{ cur_from or '' }}"></label>
+    <label>To <input type="date" name="to" value="{{ cur_to or '' }}"></label>
+  </fieldset>
+  <fieldset style="display:inline-block;">
+    <legend>Comparative</legend>
+    <label>From <input type="date" name="cf_from" value="{{ cmp_from or '' }}"></label>
+    <label>To <input type="date" name="cf_to" value="{{ cmp_to or '' }}"></label>
+  </fieldset>
+  <div style="display:inline-block; vertical-align:bottom; margin-left:12px;">
+    <button type="submit">Run</button>
+    <a href="{{ url_for('financials.pl') }}">Reset</a>
+  </div>
+</form>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>Category</th><th>Current</th><th>Comparative</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.code }} — {{ r.name }}</td>
+        <td>£{{ '%.2f'|format(r.cur) }}</td>
+        <td>£{{ '%.2f'|format(r.cmp) }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><th>Total</th><th>£{{ '%.2f'|format(total_cur) }}</th><th>£{{ '%.2f'|format(total_cmp) }}</th></tr>
+  </tfoot>
+</table>
+<p style="margin-top:8px;"><em>Defaults: current = fiscal YTD; comparative = same period prior year. Configure with app.config:</em></p>
+<pre style="background:#f6f6f6; padding:6px;">
+PL_YEAR_START_MONTH=9
+PL_YEAR_START_DAY=1
+COMPARATIVE_OFFSET_YEARS=1
+</pre>
+{% endblock %}

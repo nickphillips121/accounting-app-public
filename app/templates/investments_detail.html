@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Investment: {{ inv.name }}{% endblock %}
+{% block content %}
+<h1>{{ inv.name }}</h1>
+<p>
+  Units: <strong>{{ '%.6f'|format(summary.units or 0) }}</strong> &nbsp;
+  Total Cost: <strong>£{{ '%.2f'|format(summary.total_cost or 0) }}</strong> &nbsp;
+  MV/unit: <strong>{% if summary.mv_per_unit is not none %}£{{ '%.6f'|format(summary.mv_per_unit) }}{% else %}—{% endif %}</strong> &nbsp;
+  Total MV: <strong>{% if summary.total_market is not none %}£{{ '%.2f'|format(summary.total_market) }}{% else %}—{% endif %}</strong> &nbsp;
+  Unrealised: <strong>{% if summary.unrealised_gl is not none %}£{{ '%.2f'|format(summary.unrealised_gl) }}{% else %}—{% endif %}</strong> &nbsp;
+  Realised (to date): <strong>£{{ '%.2f'|format(summary.realised_gl_to_date or 0) }}</strong>
+</p>
+
+<p><small>Note: adding a trade auto-posts a journal (uses 1100 Bank, 1200 Investments, 4100 Investment Gains by default; we can change mappings later).</small></p>
+<p>
+  <a href="{{ url_for('investments.trade_new', investment_id=inv.id) }}">+ Add Trade</a> |
+  <a href="{{ url_for('investments.valuation_new', investment_id=inv.id) }}">+ Add Valuation</a>
+</p>
+
+<p><em>Data API:</em> <code>/investments/api/{{ inv.id }}/timeseries?from=YYYY-MM-DD&to=YYYY-MM-DD</code></p>
+<canvas id="chart"></canvas>
+
+<h2>Trades</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>Date</th><th>Type</th><th>Units</th><th>Price</th><th>Fees</th><th>Total Consideration</th></tr></thead>
+  <tbody>
+    {% for t in trades %}
+    <tr>
+      <td>{{ t.trade_date }}</td>
+      <td>{{ t.type }}</td>
+      <td>{{ '%.6f'|format(t.units) }}</td>
+      <td>£{{ '%.6f'|format(t.price_per_unit_base) }}</td>
+      <td>£{{ '%.2f'|format(t.fees_base) }}</td>
+      <td>£{{ '%.2f'|format(t.total_consideration_base) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Valuations</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>Date</th><th>MV/unit</th></tr></thead>
+  <tbody>
+    {% for v in vals %}
+    <tr><td>{{ v.valuation_date }}</td><td>£{{ '%.6f'|format(v.market_value_per_unit_base) }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+async function loadChart() {
+  const today = "{{ today }}";
+  const yearStart = today.slice(0,4) + "-01-01";
+  const res = await fetch("{{ url_for('investments.api_timeseries', investment_id=inv.id) }}?from=" + yearStart + "&to=" + today);
+  const data = await res.json();
+  const labels = data.points.map(p=>p.date);
+  const cost = data.points.map(p=>p.cost);
+  const market = data.points.map(p=>p.market);
+  const ctx = document.getElementById('chart');
+  new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{label:'Cost', data: cost}, {label:'Market', data: market}] },
+    options: { responsive: true }
+  });
+}
+loadChart();
+</script>
+{% endblock %}

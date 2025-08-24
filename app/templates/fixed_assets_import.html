@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Import Fixed Assets{% endblock %}
+{% block content %}
+<h1>Import Fixed Assets (CSV)</h1>
+
+<p>Upload a CSV with the following headers (order flexible):</p>
+<pre>asset_code,name,purchase_date,cost_base,useful_life_months,salvage_value_base,asset_account_code,accum_dep_account_code,dep_expense_account_code</pre>
+
+<p><a href="{{ url_for('static', filename='fixed_assets_import_template.csv') }}">Download template</a></p>
+
+<form method="post" enctype="multipart/form-data">
+  <label>CSV file: <input type="file" name="file" accept=".csv" required></label>
+  <label style="margin-left:16px;"><input type="checkbox" name="update_existing" checked> Update existing assets by code</label>
+  <button type="submit">Import</button>
+</form>
+
+{% if result %}
+  <h2>Result</h2>
+  <ul>
+    <li>Created: {{ result.created }}</li>
+    <li>Updated: {{ result.updated }}</li>
+    <li>Skipped (errors): {{ result.skipped }}</li>
+  </ul>
+  {% if result.errors %}
+    <h3>Errors</h3>
+    <ol>
+      {% for e in result.errors %}
+        <li>{{ e }}</li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+{% endif %}
+
+{% endblock %}

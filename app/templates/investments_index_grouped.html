@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Investments{% endblock %}
+{% block content %}
+<h1>Investments — Positions by Account</h1>
+
+<p>
+  <a href="{{ url_for('investments.import_trades') }}">Import trades</a> |
+  <a href="{{ url_for('investments.new_trade') }}">Add trade</a>
+</p>
+
+{% for acct in groups %}
+  <h2>{{ acct.code }} — {{ acct.name }}</h2>
+  <table border="1" cellpadding="4" cellspacing="0">
+    <thead>
+      <tr><th>Instrument</th><th>Name</th><th>Units</th><th>Total cost (GBP)</th><th>Avg cost/unit</th><th>Realised P&L</th></tr>
+    </thead>
+    <tbody>
+      {% for r in acct.rows %}
+      <tr>
+        <td>{{ r.instrument_code }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ '%.4f'|format(r.units) }}</td>
+        <td>£{{ '%.2f'|format(r.cost_base) }}</td>
+        <td>£{{ '%.6f'|format(r.avg_cost_per_unit) }}</td>
+        <td>£{{ '%.2f'|format(r.realised_pnl) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th colspan="2" style="text-align:right;">Account totals</th>
+        <th>{{ '%.4f'|format(acct.tot_units) }}</th>
+        <th>£{{ '%.2f'|format(acct.tot_cost) }}</th>
+        <th></th>
+        <th>£{{ '%.2f'|format(acct.tot_realised) }}</th>
+      </tr>
+    </tfoot>
+  </table>
+{% else %}
+  <p>No positions yet.</p>
+{% endfor %}
+
+{% if unassigned and unassigned.rows %}
+  <h2>(Unassigned)</h2>
+  <table border="1" cellpadding="4" cellspacing="0">
+    <thead>
+      <tr><th>Instrument</th><th>Name</th><th>Units</th><th>Total cost (GBP)</th><th>Avg cost/unit</th><th>Realised P&L</th></tr>
+    </thead>
+    <tbody>
+      {% for r in unassigned.rows %}
+      <tr>
+        <td>{{ r.instrument_code }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ '%.4f'|format(r.units) }}</td>
+        <td>£{{ '%.2f'|format(r.cost_base) }}</td>
+        <td>£{{ '%.6f'|format(r.avg_cost_per_unit) }}</td>
+        <td>£{{ '%.2f'|format(r.realised_pnl) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+{% endblock %}

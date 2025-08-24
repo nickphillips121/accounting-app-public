@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Report Categories{% endblock %}
+{% block content %}
+<h1>Report Categories</h1>
+<p><a href="{{ url_for('report_categories.edit_category') }}">New category</a> |
+   <a href="{{ url_for('report_categories.assign_categories') }}">Assign to accounts</a></p>
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>Statement</th><th>Code</th><th>Name</th><th>Order</th><th>Active</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for c in cats %}
+      <tr>
+        <td>{{ c.statement }}</td>
+        <td>{{ c.code }}</td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.section_order }}</td>
+        <td>{{ 'Yes' if c.is_active else 'No' }}</td>
+        <td><a href="{{ url_for('report_categories.edit_category', cat_id=c.id) }}">Edit</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

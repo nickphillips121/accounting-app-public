@@ -1,0 +1,40 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; color: #0000e9; -webkit-text-stroke: #0000e9}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000}
+    li.li3 {margin: 0.0px 0.0px 6.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000; background-color: #f4f4f4}
+    span.s1 {text-decoration: underline ; font-kerning: none}
+    span.s2 {font-kerning: none; color: #000000; -webkit-text-stroke: 0px #000000}
+    span.s3 {text-decoration: underline ; font-kerning: none; -webkit-text-stroke: 0px #0000e9}
+    span.s4 {font-kerning: none}
+    ul.ul1 {list-style-type: none}
+  </style>
+</head>
+<body>
+<p class="p1"><span class="s1"><a href="{{ url_for('core.transactions') }}">Transactions</a></span><span class="s2"> | <a href="{{ url_for('core.import_journals') }}"><span class="s3">Import</span></a> | <a href="{{ url_for('core.accounts') }}"><span class="s3">Accounts</span></a> 
+  | <a href="{{ url_for('financials.pl') }}"><span class="s3">P&amp;L</span></a> | <a href="{{ url_for('financials.bs') }}"><span class="s3">Balance Sheet</span></a> 
+  | <a href="{{ url_for('report_categories.list_categories') }}">Report Categories</a> | <a href="{{ url_for('report_categories.assign_categories') }}">Assign Categories</a>
+  | <a href="{{ url_for('reports.tb_page') }}"><span class="s3">Trial Balance</span></a> | <a href="{{ url_for('registers.schedules') }}"><span class="s3">Schedules</span></a> 
+  | <a href="{{ url_for('fixed_assets.assets') }}"><span class="s3">Fixed Assets</span></a> | <a href="{{ url_for('fixed_assets.assets_import') }}">Import Assets</a> 
+  | <a href="{{ url_for('investments.index') }}"><span class="s3">Investments</span></a> | <a href="{{ url_for('investments.new_trade') }}">Add Trade</a> 
+  | <a href="{{ url_for('investments.import_trades') }}">Import Trades</a> | <a href="{{ url_for('investments.trades') }}">Trades</a> 
+  | <a href="{{ url_for('investments.import_valuations') }}">Import Valuation</a>
+  | <a href="{{ url_for('investments.new_valuation') }}">Add valuation</a> | <a href="{{ url_for('investments.valuations') }}">Valuations</a> 
+  | <a href="{{ url_for('admin_backup.backup_page') }}"><span class="s3">Backups</span></a></span></p>
+<p class="p2"><span class="s4">{% with msgs = get_flashed_messages(with_categories=true) %} {% if msgs %}</span></p>
+<p class="p2"><span class="s4">{% for cat, m in msgs %}</span></p>
+<ul class="ul1">
+  <li class="li3"><span class="s4"><b>{{ cat|capitalize }}:</b> {{ m }}</span></li>
+</ul>
+<p class="p2"><span class="s4">{% endfor %}</span></p>
+<p class="p2"><span class="s4">{% endif %} {% endwith %}</span></p>
+<p class="p2"><span class="s4">{% block content %}{% endblock %}</span></p>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Schedule: {{ s.name }}{% endblock %}
+{% block content %}
+<h1>Schedule: {{ s.name }}</h1>
+<p>
+  Type: <strong>{{ s.type }}</strong> |
+  Range: <strong>{{ s.start_date }} → {{ s.end_date }}</strong> |
+  Total: <strong>£{{ '%.2f'|format(s.total_amount_base) }}</strong>
+</p>
+
+<form method="post" action="{{ url_for('registers.schedule_post_due', schedule_id=s.id) }}">
+  <label>Post due up to <input type="date" name="as_of" required value="{{ s.end_date }}"></label>
+  <button type="submit">Post Due</button>
+</form>
+
+<h2>Lines</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>Date</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for ln in lines %}
+    <tr>
+      <td>{{ ln.date }}</td>
+      <td>£{{ '%.2f'|format(ln.amount_base) }}</td>
+      <td>{% if ln.posted_transaction_id %}Posted (Txn {{ ln.posted_transaction_id }}){% else %}Pending{% endif %}</td>
+      <td>
+        {% if ln.posted_transaction_id %}
+        <form method="post" action="{{ url_for('registers.schedule_line_unpost', line_id=ln.id) }}" style="display:inline;">
+          <button type="submit">Unpost</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('registers.schedule_line_post', line_id=ln.id) }}" style="display:inline;">
+          <button type="submit">Post</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Database Backups{% endblock %}
+{% block content %}
+<h1>Database Backups</h1>
+<p><strong>Engine:</strong> {{ engine }}{% if db_path %} — {{ db_path }}{% endif %}</p>
+<p><strong>Backup directory:</strong> {{ backup_dir }}</p>
+<p><strong>Retention:</strong> keep latest {{ retention }} backups.</p>
+<form method="post" style="margin:12px 0;"><button type="submit">Create backup now</button></form>
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>File</th><th>Size</th><th>SHA256</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for b in backups %}
+    <tr>
+      <td>{{ b.name }}</td>
+      <td>{{ b.size }} bytes</td>
+      <td style="font-family:monospace;">{{ b.sha256 or '-' }}</td>
+      <td><a href="{{ url_for('admin_backup.backup_download', name=b.name) }}">Download</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

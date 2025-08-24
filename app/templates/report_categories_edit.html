@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if cat.id else 'New' }} Report Category{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if cat.id else 'New' }} Report Category</h1>
+<form method="post">
+  <label>Code <input name="code" value="{{ cat.code or '' }}" required></label>
+  <label>Name <input name="name" value="{{ cat.name or '' }}" required></label>
+  <label>Statement
+    <select name="statement">
+      <option value="BS" {% if (cat.statement or 'BS') == 'BS' %}selected{% endif %}>Balance Sheet (BS)</option>
+      <option value="PL" {% if cat.statement == 'PL' %}selected{% endif %}>Profit &amp; Loss (PL)</option>
+    </select>
+  </label>
+  <label>Order <input type="number" name="section_order" value="{{ cat.section_order or 0 }}"></label>
+  <label><input type="checkbox" name="is_active" {% if cat.is_active %}checked{% endif %}> Active</label>
+  <div style="margin-top:10px;">
+    <button type="submit">Save</button>
+    <a href="{{ url_for('report_categories.list_categories') }}">Back</a>
+  </div>
+</form>
+{% endblock %}

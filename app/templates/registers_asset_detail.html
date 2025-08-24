@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Asset: {{ a.name }}{% endblock %}
+{% block content %}
+<h1>Asset: {{ a.name }}</h1>
+<p>
+  Code: <strong>{{ a.asset_code }}</strong> |
+  Purchase Date: <strong>{{ a.purchase_date }}</strong> |
+  Cost: <strong>£{{ '%.2f'|format(a.cost_base) }}</strong> |
+  Life: <strong>{{ a.useful_life_months }} months</strong> |
+  Residual: <strong>£{{ '%.2f'|format(a.salvage_value_base or 0) }}</strong>
+</p>
+
+<form method="post" action="{{ url_for('fixed_assets.asset_post_due', asset_id=a.id) }}">
+  <label>Post due up to <input type="date" name="as_of" required value="{{ a.purchase_date }}"></label>
+  <button type="submit">Post Due</button>
+</form>
+
+<h2>Depreciation Schedule (Straight-line)</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead><tr><th>Period End</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for r in runs %}
+    <tr>
+      <td>{{ r.period_end }}</td>
+      <td>£{{ '%.2f'|format(r.amount_base) }}</td>
+      <td>{% if r.posted_transaction_id %}Posted (Txn {{ r.posted_transaction_id }}){% else %}Pending{% endif %}</td>
+      <td>
+        {% if r.posted_transaction_id %}
+        <form method="post" action="{{ url_for('fixed_assets.asset_run_unpost', run_id=r.id) }}" style="display:inline;">
+          <button type="submit">Unpost</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('fixed_assets.asset_run_post', run_id=r.id) }}" style="display:inline;">
+          <button type="submit">Post</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
